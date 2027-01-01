@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **Effective date:** 2027-01-01  
-**Project:** CamDesk (`riyazalsodie/CamDesk`)
+**Project:** CamDesk (`riyazalsodie/RYZ-CamDesk`)
 
 CamDesk is built on a simple principle: **your camera feed never leaves your own
 network.**
@@ -58,6 +58,6 @@ policy.
 ## Contact
 
 For privacy questions, open an issue on
-[riyazalsodie/CamDesk](https://github.com/riyazalsodie/CamDesk/issues) or reach
+[riyazalsodie/RYZ-CamDesk](https://github.com/riyazalsodie/RYZ-CamDesk/issues) or reach
 out via [riyazz.dev](https://riyazz.dev).
 

@@ -5,10 +5,10 @@
   "description": "Free, open-source phone-as-webcam studio for Windows & Android. Stream low-latency 4K/Raw video over local Wi-Fi or USB to OBS, Zoom, Meet, Teams, and Discord — zero cloud.",
   "license": "MIT",
   "author": "RYZ (https://riyazz.dev)",
-  "homepage": "https://github.com/riyazalsodie/CamDesk",
+  "homepage": "https://github.com/riyazalsodie/RYZ-CamDesk",
   "repository": {
     "type": "git",
-    "url": "https://github.com/riyazalsodie/CamDesk.git"
+    "url": "https://github.com/riyazalsodie/RYZ-CamDesk.git"
   },
   "keywords": [
     "webcam",

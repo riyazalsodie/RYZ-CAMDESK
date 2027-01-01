@@ -13,7 +13,7 @@ Only the latest public beta release receives security fixes.
 
 Please report suspected vulnerabilities privately using GitHub Security
 Advisories (**Security → Report a vulnerability** on
-[riyazalsodie/CamDesk](https://github.com/riyazalsodie/CamDesk/security/advisories/new))
+[riyazalsodie/RYZ-CamDesk](https://github.com/riyazalsodie/RYZ-CamDesk/security/advisories/new))
 and include:
 
 - A concise summary of the issue and potential impact
@@ -50,7 +50,7 @@ In scope:
   prefer encrypted transport over a shared Wi-Fi network.
 - Release debug-signed sideload APKs created locally are intended for testing;
   verify downloads come from the official
-  [riyazalsodie/CamDesk Releases](https://github.com/riyazalsodie/CamDesk/releases)
+  [riyazalsodie/RYZ-CamDesk Releases](https://github.com/riyazalsodie/RYZ-CamDesk/releases)
   page.
 - This repository contains no accounts, API keys, cloud credentials, or
   telemetry services. If you spot accidental secrets in the tree, please report

@@ -4,7 +4,7 @@ version = "1.0.0-beta.1"
 description = "CamDesk — turn your phone into a low-latency studio webcam for your PC over local Wi-Fi or USB"
 authors = ["RYZ"]
 license = "MIT"
-repository = "https://github.com/riyazalsodie/CamDesk"
+repository = "https://github.com/riyazalsodie/RYZ-CamDesk"
 homepage = "https://riyazz.dev"
 edition = "2021"
 

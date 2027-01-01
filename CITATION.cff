@@ -8,8 +8,8 @@ license: MIT
 authors:
   - name: "RYZ"
     website: "https://riyazz.dev"
-repository-code: "https://github.com/riyazalsodie/CamDesk"
-url: "https://github.com/riyazalsodie/CamDesk"
+repository-code: "https://github.com/riyazalsodie/RYZ-CamDesk"
+url: "https://github.com/riyazalsodie/RYZ-CamDesk"
 abstract: >-
   CamDesk is a free, open-source, local-first phone-as-webcam studio for Windows
   and Android. Built with Rust, Tauri v2, React 19, Kotlin, Camera2, and native

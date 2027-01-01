@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Thanks for helping improve **CamDesk**! Please fill out the details below so we can reproduce the issue quickly.
-        For security vulnerabilities, please use [Security Advisories](https://github.com/riyazalsodie/CamDesk/security/advisories/new) instead.
+        For security vulnerabilities, please use [Security Advisories](https://github.com/riyazalsodie/RYZ-CamDesk/security/advisories/new) instead.
 
   - type: textarea
     id: summary

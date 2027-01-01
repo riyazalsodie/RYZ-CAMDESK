@@ -1,13 +1,13 @@
 # CamDesk — Turn Your Phone Into a Low-Latency 4K PC Webcam
 
-[![Release](https://img.shields.io/github/v/release/riyazalsodie/CamDesk?include_prereleases&style=flat-square&color=6ef28a&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/releases)
+[![Release](https://img.shields.io/github/v/release/riyazalsodie/RYZ-CamDesk?include_prereleases&style=flat-square&color=6ef28a&labelColor=0a0d12)](https://github.com/riyazalsodie/RYZ-CamDesk/releases)
 [![Status](https://img.shields.io/badge/status-public%20beta-6ef28a?style=flat-square&labelColor=0a0d12)](CHANGELOG.md)
-[![CI](https://img.shields.io/github/actions/workflow/status/riyazalsodie/CamDesk/ci.yml?style=flat-square&label=CI&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/actions/workflows/ci.yml)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%2B%20Android-1e2530?style=flat-square&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/riyazalsodie/RYZ-CamDesk/ci.yml?style=flat-square&label=CI&labelColor=0a0d12)](https://github.com/riyazalsodie/RYZ-CamDesk/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%2B%20Android-1e2530?style=flat-square&labelColor=0a0d12)](https://github.com/riyazalsodie/RYZ-CamDesk/releases)
 [![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%20v2%20%2B%20Kotlin-6ef28a?style=flat-square&labelColor=0a0d12)](https://tauri.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1e2530?style=flat-square&labelColor=0a0d12)](LICENSE)
 
-> **Public Beta (`v1.0.0-beta.1`)** — CamDesk is ready for early testing and feedback. Please report bugs or device-specific camera quirks via [GitHub Issues](https://github.com/riyazalsodie/CamDesk/issues).
+> **Public Beta (`v1.0.0-beta.1`)** — CamDesk is ready for early testing and feedback. Please report bugs or device-specific camera quirks via [GitHub Issues](https://github.com/riyazalsodie/RYZ-CamDesk/issues).
 
 **CamDesk** is a free, open-source, **zero-cloud phone-as-webcam studio** for **Windows 10/11** and **Android**. Stream live **Raw full-sensor, 1080p, 2K, 4K, or Sensor Max** video over **local Wi-Fi** or **USB (ADB)** straight into **OBS Studio, Zoom, Google Meet, Microsoft Teams, Discord, and Streamlabs** through a bundled 64-bit DirectShow virtual camera — with **no account, no watermark, no subscriptions, and no cloud relay**.
 
@@ -91,7 +91,7 @@ If you want a private, lightweight, local-first open-source alternative to Camo 
 
 ## Quick Start (Beta)
 
-1. Download **`camdesk.exe`** (Windows x64) and **`app-release.apk`** (Android 8.0+) from the [latest release](https://github.com/riyazalsodie/CamDesk/releases).
+1. Download **`camdesk.exe`** (Windows x64) and **`app-release.apk`** (Android 8.0+) from the [latest release](https://github.com/riyazalsodie/RYZ-CamDesk/releases).
 2. Run **`camdesk.exe`** on your Windows PC. Allow it on **Private networks** if Windows Defender Firewall prompts (ports `4747` / `4748`).
 3. Install **`app-release.apk`** on your Android phone (or skip the APK to use Safari/Chrome over Wi-Fi).
 4. In CamDesk on PC, click **Pair phone** to show the QR code.
@@ -162,7 +162,7 @@ CamDesk has **no accounts, no analytics, no telemetry, and no cloud servers**. F
 ## Repository Layout
 
 ```text
-CamDesk/
+RYZ-CamDesk/
 ├── src/                      # React 19 + Tailwind v4 + shadcn/ui desktop studio
 ├── src-tauri/                # Rust + Tauri v2 relay, TLS, ADB, virtual camera writer
 │   ├── assets/phone/         # Zero-install phone browser client
