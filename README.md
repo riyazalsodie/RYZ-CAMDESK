@@ -56,13 +56,13 @@ If you want a private, lightweight, local-first open-source alternative to Camo 
 | --- | --- |
 | ![Devices](docs/screenshots/devices.png) | ![Settings](docs/screenshots/settings.png) |
 
-| Phone client — start | Phone client — live |
+| Phone browser client — start | Phone browser client — live |
 | --- | --- |
-| ![Phone start](docs/screenshots/phone-start.png) | ![Phone live](docs/screenshots/phone-live.png) |
+| ![Phone browser client start](docs/screenshots/phone-start.png) | ![Phone browser client live](docs/screenshots/phone-live.png) |
 
-*No phone handy? Click **Preview demo** in Studio to test every control with a synthetic signal.*
+*Fine-tune color looks, brightness, contrast, saturation, zoom, and quality live — or test everything anytime with **Preview demo**.*
 
-![CamDesk Studio — demo feed](docs/screenshots/studio-demo.png)
+![CamDesk Studio — Look controls & live preview](docs/screenshots/studio-demo.png)
 
 ## Architecture
 
