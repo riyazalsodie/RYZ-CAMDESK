@@ -24,7 +24,7 @@ tokio-stream = { version = "0.1", features = ["sync"] }
 bytes = "1"
 axum = { version = "0.8", features = ["ws"] }
 axum-server = { version = "0.9", features = ["tls-rustls-ring"] }
-tower-http = { version = "0.6", features = ["cors"] }
+tower-http = { version = "0.7", features = ["cors"] }
 futures-util = "0.3"
 rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
 if-addrs = "0.16"
