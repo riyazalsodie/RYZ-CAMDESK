@@ -133,14 +133,14 @@ class LowLatencyWebSocketClient(
     fun canAcceptFrame(): Boolean {
         val ws = socket ?: return false
         if (!connected) return false
-        val budget = (lastFrameBytes.get() * 2L).coerceIn(512_000L, 6_000_000L)
+        val budget = (lastFrameBytes.get() * 3L).coerceIn(768_000L, 6_000_000L)
         return ws.queueSize() <= budget
     }
 
     fun sendFrame(jpegBytes: ByteArray): Boolean {
         val ws = socket ?: return false
         if (!connected || jpegBytes.isEmpty()) return false
-        val maxQueue = (jpegBytes.size.toLong() * 3L).coerceIn(2_500_000L, 9_000_000L)
+        val maxQueue = (jpegBytes.size.toLong() * 4L).coerceIn(3_000_000L, 10_000_000L)
         if (ws.queueSize() > maxQueue) {
             return false
         }

@@ -237,11 +237,43 @@ async fn set_virtual_camera_enabled(
     }
 }
 
+#[cfg(windows)]
+fn apply_rounded_corners(window: &tauri::WebviewWindow) {
+    #[link(name = "dwmapi")]
+    extern "system" {
+        fn DwmSetWindowAttribute(
+            hwnd: isize,
+            dw_attribute: u32,
+            pv_attribute: *const core::ffi::c_void,
+            cb_attribute: u32,
+        ) -> i32;
+    }
+
+    const DWMWA_WINDOW_CORNER_PREFERENCE: u32 = 33;
+    const DWMWCP_ROUND: u32 = 2;
+
+    if let Ok(hwnd) = window.hwnd() {
+        let preference: u32 = DWMWCP_ROUND;
+        unsafe {
+            let _ = DwmSetWindowAttribute(
+                hwnd.0 as isize,
+                DWMWA_WINDOW_CORNER_PREFERENCE,
+                (&preference as *const u32).cast::<core::ffi::c_void>(),
+                std::mem::size_of::<u32>() as u32,
+            );
+        }
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
             let handle = app.handle().clone();
+            #[cfg(windows)]
+            if let Some(win) = app.get_webview_window("main") {
+                apply_rounded_corners(&win);
+            }
             let config_dir: PathBuf = app
                 .path()
                 .app_config_dir()

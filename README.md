@@ -1,67 +1,50 @@
-# CamDesk — use your phone as a studio-grade PC webcam
+# CamDesk — Turn Your Phone Into a Low-Latency 4K PC Webcam
 
-CamDesk turns an iPhone or Android phone into a real webcam for your Windows PC. Pair by scanning a
-QR code, tunnel over a USB cable, or open a private link. Then direct the feed from a true-black,
-Aurora-Green desktop studio: switch front/back lenses, pick resolution and frame rate, zoom, grade
-the image, and broadcast through the bundled **CamDesk Virtual Camera** to Zoom, Google Meet, OBS,
-Microsoft Teams, Discord and any other 64-bit DirectShow app.
+[![Release](https://img.shields.io/github/v/release/riyazalsodie/CamDesk?include_prereleases&style=flat-square&color=6ef28a&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/releases)
+[![Status](https://img.shields.io/badge/status-public%20beta-6ef28a?style=flat-square&labelColor=0a0d12)](CHANGELOG.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/riyazalsodie/CamDesk/ci.yml?style=flat-square&label=CI&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/actions/workflows/ci.yml)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%2B%20Android-1e2530?style=flat-square&labelColor=0a0d12)](https://github.com/riyazalsodie/CamDesk/releases)
+[![Built with](https://img.shields.io/badge/built%20with-Rust%20%2B%20Tauri%20v2%20%2B%20Kotlin-6ef28a?style=flat-square&labelColor=0a0d12)](https://tauri.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1e2530?style=flat-square&labelColor=0a0d12)](LICENSE)
 
-Built with **Rust**, **Tauri v2**, **React 19**, **Tailwind CSS v4** and **shadcn/ui** components.
-No account, no cloud relay, no analytics — video travels directly between your phone and PC.
+> **Public Beta (`v1.0.0-beta.1`)** — CamDesk is ready for early testing and feedback. Please report bugs or device-specific camera quirks via [GitHub Issues](https://github.com/riyazalsodie/CamDesk/issues).
+
+**CamDesk** is a free, open-source, **zero-cloud phone-as-webcam studio** for **Windows 10/11** and **Android**. Stream live **Raw full-sensor, 1080p, 2K, 4K, or Sensor Max** video over **local Wi-Fi** or **USB (ADB)** straight into **OBS Studio, Zoom, Google Meet, Microsoft Teams, Discord, and Streamlabs** through a bundled 64-bit DirectShow virtual camera — with **no account, no watermark, no subscriptions, and no cloud relay**.
+
+If you want a private, lightweight, local-first open-source alternative to Camo Studio, DroidCam, or Iriun Webcam, CamDesk runs directly between your phone and PC on your own network.
 
 ![CamDesk Studio](docs/screenshots/studio.png)
 
-*No phone handy? Click **Preview demo feed** to explore the whole Studio workspace with a synthetic
-signal — every look, framing and telemetry control still reacts live.*
+## Why CamDesk?
 
-![CamDesk Studio — demo feed](docs/screenshots/studio-demo.png)
+- **Built for low latency on local Wi-Fi & USB** — Direct `ws://` transport with `TCP_NODELAY`, `IPTOS_LOWDELAY`, adaptive zero-backlog frame dropping, and a native C++ YUV pipeline (`libcamdesk_native.so`) + multi-threaded JPEG encoding on Android.
+- **No browser delay required** — Use the native **CamDesk Camera** Android app for real-time capture with low-latency Wi-Fi locking and a foreground camera service, *or* fall back to the built-in zero-install phone web client (iPhone & Android) anytime.
+- **Raw (full sensor) or 16:9 crop** — Choose **Raw (Full)** to see your entire uncropped camera frame, or switch to **16:9 Wide** from either the PC or phone.
+- **Built-in 64-bit DirectShow virtual camera** — One-click setup powered by an embedded UnityCapture-based filter (`CamDesk Virtual Camera`). Appears as a standard webcam in Zoom, Meet, Teams, OBS, Discord, and FFmpeg.
+- **100% private & local-first** — No sign-in, no analytics, no telemetry, and no video saved to disk unless you press **Snapshot**. See [PRIVACY.md](PRIVACY.md).
 
-## Feature highlights
+## Feature Highlights
 
-### Connect your way
-- **Wi-Fi QR pairing** — a real QR code points to an HTTPS page served by the embedded Rust relay
-  (`https://<lan-ip>:4748/connect?t=TOKEN`). The phone client is a single responsive web page, so
-  there is nothing to install on the phone.
-- **USB cable (Android + ADB)** — CamDesk detects attached devices, runs `adb reverse` for the local
-  relay port, and opens the camera page on the phone automatically. Because the phone loads it from
-  `localhost`, the browser treats it as a secure context and skips the certificate notice.
-- **Manual link** — copy the private pairing URL + 6-character code by hand, or launch the camera
-  client on the PC itself for testing.
-- **Recent devices** — remembers previously paired phones locally.
+### Connect Your Way
+- **Native Android App (Recommended for low latency)** — Scan the QR code in CamDesk Studio with the CamDesk Camera Android app; connects over direct local `ws://` with no certificate warnings.
+- **Wi-Fi QR Code (Browser fallback)** — Works on **iPhone (Safari)** and **Android (Chrome)** with nothing to install via the embedded HTTPS relay (`https://<lan-ip>:4748/connect?t=TOKEN`).
+- **USB Cable (Android + ADB)** — Automatic `adb reverse` port tunneling over `localhost` for rock-solid wired streaming without Wi-Fi.
+- **Manual IP & Pairing Code** — Connect directly using your PC's LAN IP, HTTP port (`4747`), and session pairing code (regenerated on every launch).
 
-### Studio controls (apply live)
-- **Lens switch** — Front / Back from the PC, or tap the lens toggle on the phone; both stay in sync.
-- **Resolution** — 720p HD, 1080p Full HD, 1440p QHD or 4K Ultra HD.
-- **Frame rate** — 24 / 30 / 60 fps (phone-side capture constraints + adaptive backpressure).
-- **Mirror video**, **torch / fill light** (back camera, where the browser exposes it) and a
-  **rule-of-thirds composition grid**.
-- **Color looks** — Original, Natural, Golden, Arctic, Mono, Vivid and Cinema, rendered on the phone
-  canvas so the look is identical in the PC preview and in apps consuming the virtual camera.
-- **Fine tuning** — brightness, contrast, saturation, JPEG quality (bandwidth vs detail), and
-  **1.00–3.00× digital zoom/crop** with quick 1× / 1.25× / 1.5× / 2× chips.
-- **Publication controls** — freeze/resume the feed, capture a snapshot (saved to
-  `Pictures\CamDesk`), fullscreen preview, and keyboard shortcuts (`Space`, `M`, `G`, `S`, `F`).
+### Live Studio Controls
+- **Lens switching** — Toggle Front / Back camera from PC or phone; stays in sync both ways.
+- **Framing** — **Raw (Full)** uncropped sensor view or **16:9 Wide** webcam crop.
+- **Resolution & Frame Rate** — `720p`, `1080p`, `1440p (2K)`, `4K`, and **`Sensor Max`** at `24`, `30`, `60`, and `120 fps` (capabilities reported live from your active phone lens).
+- **Color looks & adjustments** — `Original`, `Natural`, `Golden`, `Arctic`, `Mono`, `Vivid`, and `Cinema`, plus Brightness, Contrast, Saturation, Zoom (`1.00–3.00×`), and JPEG Quality.
+- **Utilities** — Mirror video, back-camera Flashlight/Torch, rule-of-thirds guide grid, Pause/Freeze, Fullscreen preview, Snapshots (`Pictures\CamDesk`), and keyboard shortcuts (`Space`, `M`, `G`, `S`, `F`).
+- **Scene Presets** — Dedicated **Presets** page with one-click setups: Quick Call, Boardroom, Creator, Cinema, After Hours, and Podcast Studio.
+- **Virtual Camera Output** — Install, start, stop, or uninstall `CamDesk Virtual Camera` directly from **Studio** or **Settings**. Also exposes a token-protected local MJPEG URL (`/stream.mjpg?t=TOKEN`).
 
-### Scene presets
-Quick Call · Boardroom · Creator · Cinema · After Hours · Podcast Studio. Each preset applies a
-complete recipe (resolution, fps, lens, mirror, zoom, look, grade, quality) in one click.
-
-### CamDesk Virtual Camera
-- Built-in 64-bit DirectShow source filter, based on the MIT-licensed UnityCapture filter.
-- One-click **Set up & go live** with a single Windows UAC prompt; install/uninstall available in
-  Settings. The DLL is embedded in the CamDesk executable and extracted on demand.
-- Same pipeline verified end-to-end: phone → JPEG frames → Rust relay → shared-memory writer →
-  `CamDesk Virtual Camera` → FFmpeg/DirectShow capture.
-- When no phone is connected the virtual camera shows a tasteful standby test pattern instead of
-  blank garbage frames.
-
-### Interface
-- OLED-black surfaces, hairline borders, Aurora-Green (#6EF28A) accent with lime highlights (#B8F35A),
-  Geist Variable + Geist Mono typography, custom frameless titlebar, animated live viewfinder and
-  telemetry strip (frame rate, bitrate, latency, output).
-- Four workspaces: **Studio**, **Devices**, **Scene presets**, **Settings**.
-- Phone client mirrors the same dark/green design and exposes a compact local lens/torch control,
-  live sync tags, send-rate telemetry and a reconnect flow.
+### Native Android App (`com.camdesk.camera`)
+- Direct **Camera2** capture with `SessionConfiguration` session parameters, `TEMPLATE_RECORD`, EIS disabled (cuts 33–50 ms buffering latency & avoids sensor cropping), and 50/60 Hz antibanding disabled at ≥ 60 fps.
+- **Native C++ (`libcamdesk_native.so`)** single-pass YUV_420_888 → rotate / mirror / zoom / crop / color-grade → NV21 processor with a 4-thread encoder pool.
+- Offline **ZXing QR scanner** (no Google Play Services required).
+- Foreground camera service with `WIFI_MODE_FULL_LOW_LATENCY`, wake lock, notification Stop button, and **OLED Dim mode** for long calls.
 
 ## Screenshots
 
@@ -77,212 +60,130 @@ complete recipe (resolution, fps, lens, mirror, zoom, look, grade, quality) in o
 | --- | --- |
 | ![Phone start](docs/screenshots/phone-start.png) | ![Phone live](docs/screenshots/phone-live.png) |
 
+*No phone handy? Click **Preview demo** in Studio to test every control with a synthetic signal.*
+
+![CamDesk Studio — demo feed](docs/screenshots/studio-demo.png)
+
 ## Architecture
 
-```
-┌──────────────────────────── Phone browser ────────────────────────────┐
-│  /connect page (embedded HTML/CSS/JS)                                 │
-│  getUserMedia → hidden canvas (mirror, zoom, look, grade) → JPEG blob │
-└───────────────┬───────────────────────────────────────────────────────┘
-                │ wss://<pc>:4748/ws/phone?t=TOKEN  (Wi-Fi, self-signed TLS)
-                │ ws://localhost:4747/ws/phone?t=TOKEN (USB / adb reverse)
-                ▼
-┌──────────────────────────── Rust / Tauri v2 backend ───────────────────────────┐
-│  axum HTTP (4747) + HTTPS (4748) servers                                       │
-│   • token check, device hello/status/control/ping, latency measurement         │
-│   • JPEG frame fan-out (tokio broadcast) → /ws/viewer (desktop preview)        │
-│   • MJPEG endpoint /stream.mjpg?t=TOKEN (extra local stream URL)               │
-│   • telemetry loop → Tauri events stream-stats / device-status / vcam-status   │
-│  Persistent config: settings.json, recent.json, TLS cert/key per LAN IP        │
-│  Virtual camera: embedded DLL → UAC regsvr32 → shared-memory frame writer      │
-└───────────────────────────────┬────────────────────────────────────────────────┘
-                                │ Tauri IPC + events
-                                ▼
-┌──────────────────────────── React 19 + shadcn/ui frontend ─────────────────────┐
-│  Studio viewfinder (WebSocket → canvas), inspector, presets, pairing dialog,   │
-│  devices / settings pages, telemetry, keyboard shortcuts, toasts               │
-└────────────────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-                 CamDesk Virtual Camera (DirectShow, 64-bit)
-                 → Zoom · Meet · Teams · OBS · Discord · FFmpeg …
+```text
+┌──────────────────── Phone (Native Android App / Browser) ─────────────────────┐
+│  Camera2 YUV_420_888 → C++ rotate/crop/mirror/grade → JPEG (4-thread pool)    │
+│  WebSocket client: TCP_NODELAY · IPTOS_LOWDELAY · zero-backlog frame drop     │
+└──────────────────────────────────┬────────────────────────────────────────────┘
+                                   │ ws://<pc>:4747/ws/phone?t=TOKEN  (Native App)
+                                   │ wss://<pc>:4748/ws/phone?t=TOKEN (Browser Wi-Fi)
+                                   │ ws://localhost:4747/ws/phone?t=TOKEN (USB ADB)
+                                   ▼
+┌───────────────────────── Rust / Tauri v2 Desktop App ─────────────────────────┐
+│  axum HTTP (4747) + HTTPS (4748) relay                                        │
+│   • Token auth, bidirectional lens/torch/framing/settings sync, telemetry     │
+│   • Binary JPEG broadcast → /ws/viewer (desktop preview canvas)               │
+│   • Token-protected MJPEG endpoint (/stream.mjpg?t=TOKEN)                     │
+│  Virtual camera writer: JPEG decode → shared memory → DirectShow filter       │
+└──────────────────────────────────┬────────────────────────────────────────────┘
+                                   │
+                    ┌──────────────┴──────────────┐
+                    ▼                             ▼
+      React 19 Studio Viewfinder     CamDesk Virtual Camera (DirectShow x64)
+     (Raw object-contain / 16:9)     → OBS · Zoom · Meet · Teams · Discord
 ```
 
-### Why WebSocket + canvas for the PC preview?
-Multipart MJPEG in an `<img>` works but is inconsistent across WebView2 reloads. CamDesk instead
-forwards binary JPEG frames over `/ws/viewer` and paints them with `createImageBitmap` onto a canvas,
-keeping only the newest frame if decoding falls behind. The MJPEG endpoint remains available for
-external consumers that prefer it.
+## Quick Start (Beta)
 
-## Getting started
+1. Download **`camdesk.exe`** (Windows x64) and **`app-release.apk`** (Android 8.0+) from the [latest release](https://github.com/riyazalsodie/CamDesk/releases).
+2. Run **`camdesk.exe`** on your Windows PC. Allow it on **Private networks** if Windows Defender Firewall prompts (ports `4747` / `4748`).
+3. Install **`app-release.apk`** on your Android phone (or skip the APK to use Safari/Chrome over Wi-Fi).
+4. In CamDesk on PC, click **Pair phone** to show the QR code.
+5. Open **CamDesk Camera** on your phone, tap **Scan QR Code**, and point at the screen (make sure both devices are on the same Wi-Fi — **5 GHz** is recommended).
+6. Click **Go live on PC** (approve the one-time Windows UAC prompt to register the virtual camera).
+7. Select **CamDesk Virtual Camera** inside OBS, Zoom, Google Meet, Microsoft Teams, or Discord.
+
+### USB Mode (Android + ADB)
+Enable **Developer options → USB debugging**, connect a USB data cable, tap **Allow** on your phone, and use **Pair phone → USB cable → Connect over USB**. CamDesk sets up `adb reverse` automatically.
+
+## Building from Source
 
 ### Prerequisites
-- Windows 10 19041+ / Windows 11 (x64)
-- Node.js 20+ and npm
-- Rust stable (MSVC toolchain) and the Tauri v2 prerequisites (WebView2 runtime, Visual Studio C++
-  build tools)
-- Optional: Android platform-tools (`adb`) for USB pairing, FFmpeg for the virtual-camera capture
-  test
+- **PC app:** Windows 10 (19041+) / Windows 11 (x64), Node.js 20+, Rust stable (MSVC toolchain), Visual Studio C++ Build Tools, WebView2 Runtime.
+- **Android app:** JDK 17 or 21, Android SDK (`compileSdk 36`), NDK `28.2.13676358`, CMake `3.22.1`.
 
-### Run in development
+### Desktop App (Windows)
 ```powershell
 npm install
-npm run tauri dev
+npm run tauri dev           # development mode
+npm run tauri build         # release exe + NSIS installer
 ```
-> `npm run dev` alone opens a browser preview with an in-memory mock backend (useful for UI work).
 
-### Build
+To build only the release executable without bundling an installer:
 ```powershell
-npm run tauri build
+npx tauri build --no-bundle
 ```
+
+### Android App (`com.camdesk.camera`)
+```powershell
+cd android
+.\gradlew.bat testDebugUnitTest assembleRelease
+```
+
 Outputs:
 - `src-tauri\target\release\camdesk.exe`
-- `src-tauri\target\release\bundle\nsis\CamDesk_1.0.0_x64-setup.exe` (when NSIS bundling succeeds)
+- `android\app\build\outputs\apk\release\app-release.apk`
 
-### Use it
-1. Open CamDesk on the PC and click **Pair your phone**.
-2. **Wi-Fi:** scan the QR code with the phone camera. On the first visit, accept the private
-   certificate notice (Advanced → Proceed) and allow camera access.
-   **USB (Android):** enable USB debugging, plug in, then **Pair phone → USB cable → Connect over
-   USB**. CamDesk opens the camera page on the phone automatically.
-   **Manual:** copy the phone link and open it in Safari/Chrome on the phone.
-3. Tap **Start camera** on the phone. The phone appears in Studio.
-4. Adjust lens, resolution, fps, look and framing from **Camera controls**.
-5. Click **Go live on PC**. Approve the one-time UAC prompt if the virtual camera is not installed yet.
-6. In Zoom/Meet/Teams/OBS/Discord, choose **CamDesk Virtual Camera** as the camera.
-
-## Pairing notes & self-signed TLS
-
-Phone browsers only expose the camera in a secure context. The LAN pairing URL therefore uses HTTPS
-with a locally generated, self-signed certificate whose SANs include `localhost`, `127.0.0.1` and the
-detected LAN IP. Certificates are reused across launches while the LAN IP stays the same, so the
-browser only asks you to proceed once. If your browser will not let you proceed, use the USB tunnel
-(`http://localhost`) or check that the phone and PC are on the same network and that no guest Wi-Fi
-isolation is blocking peer-to-peer traffic.
-
-`/stream.mjpg?t=TOKEN` is token-protected like every other media endpoint. The pairing token is
-regenerated on each app launch and is shown in the UI.
-
-**Firewall:** the first time CamDesk starts, Windows Defender Firewall may ask whether `camdesk.exe`
-can accept connections. Allow it on **Private networks** so the phone can reach ports 4747/4748 (or
-add an inbound rule for `camdesk.exe` on Private). USB tunneling does not need any inbound firewall
-rule. If the PC has multiple network adapters (VPN, Hyper-V, WSL), CamDesk picks the best physical
-LAN address; you can verify the active IP in **Pairing → Scan QR** or **Settings → Pairing & local
-server**.
-
-## REA analysis of the installed Camo Studio (why CamDesk is shaped this way)
-
-The user asked us to use **REA** and to make something better than the Camo app installed on the PC.
-REA was used to inspect the shipped Camo Studio package without executing/decompiling it into new
-source. Key evidence from this session:
-
-| Evidence | What it established |
-| --- | --- |
-| `ev_2b411f29…` / `ev_06d39811…` | WindowsApps package `ReincubateLtd.CamoStudio_2.10.2.0_x64__9bq3v28c93p4r` inventory: 1,055 nodes, 1,004 files, 63 folders. |
-| `ev_14edd01c…` | `CamoStudio.dll` is a .NET 10 (IL-only) x64 assembly, version 2.10.2.30078, 5.06 MB, 3,393 types, 25,082 methods. |
-| `ev_6c27c80a…` | Managed user-string inventory (2,069 literals) across `CamoStudio.Shared.dll`; feature/localisation keys show the product surface. |
-| `ev_cab3565e…` | `CamoStudio.Shared.dll` metadata: 48 manifest resources, 18.49 MB, .NET 10. |
-| `ev_2839e4ef…` | Installed `C:\Program Files (x86)\Camo Studio` service/driver layout (`CamoService.exe`, `camodriver`, `vac` audio driver, `VirtualCameraMediaSource.dll`). |
-
-Observed product capabilities from the static resources (not runtime claims):
-- Pairing/connection: `CAMOPAIRING_*`, `PAIR_WIRELESS_DEVICE_BUTTON`, `USB_CONNECTION`,
-  `WIFI_CONNECTION`, `PAIRED_DEVICES_*`, `QR`-related UI strings.
-- Lens + quality: `LENS_GROUP_HEADER_FRONT/BACK`, `RESOLUTION_HD/FHD/2K/4K` (portrait and landscape),
-  `FRAME_RATE`, `FPS_STATISTICS_*`.
-- Camera adjustments: exposure (auto/semi/manual ISO + shutter), white balance (temperature + tint),
-  focus modes (auto, pointed, manual), brightness, contrast, saturation, sharpness, backlight and
-  low-light compensation.
-- Effects/framing: normal/portrait/privacy blur/chroma-key backgrounds, filters (B&W, 70s analog,
-  Blockbuster, Cool, Film print, Pop, Sunkissed, Warm, etc.), overlays/scenes, mirror, zoom/pan,
-  tracking/dynamic zoom, presets.
-- Output extras: audio effects/EQ/limiter, recording, RTMP streaming, paired devices, profiles.
-
-This context set the target feature bar. CamDesk's implementation choices:
-- **Kept and made live:** QR pairing, alternative transports (USB + manual), front/back switch,
-  720p→4K and 24/30/60 fps, real-time look/framing controls, presets, virtual camera output.
-- **Made more cohesive for the user's request:** true-black OLED surfaces with a green Aurora accent
-  (rather than a light/default-heavy desktop chrome), a single Studio workspace where every control
-  is live, and a built-in local virtual camera requiring no external service or account.
-- **Added practical extras:** automatic ADB USB tunnel + browser launch, self-hosted phone web app
-  (no phone-side install), color-graded "looks" that are baked into the frames apps receive,
-  compact presets with real settings, instant telemetry, snapshot saving, token-protected endpoints,
-  and an open Rust/Tauri codebase.
-- **Not attempted / not verified in this build:** AI background segmentation/replacement, noise
-  reduction, RTMP streaming, virtual microphone/audio processing, and recording. Camo's bundled
-  ML runtimes (`onnxruntime_custom.dll`, OpenVINO, DirectML, OpenCV) show the scale of those features;
-  CamDesk deliberately focuses on a reliable, local camera pipeline instead.
-
-Camo's main WinUI window was not reliably accessible for visual capture during this session, so the
-UI design follows the user's explicit "dark OLED + green" direction and the feature evidence above
-rather than copying pixels. Static inspection does not establish runtime behavior of Camo; those
-observations remain static evidence only.
-
-## Verification performed
-
-| Check | Result |
-| --- | --- |
-| `npx tsc --noEmit` / `npm run build` | Pass |
-| `cargo check` in `src-tauri` | Pass, no warnings |
-| Rust ignored test `virtual_camera_delivers_frames_to_directshow` | Pass — FFmpeg captures 45 frames from the registered DirectShow filter; mid/late frames contain the synthetic feed |
-| Real Tauri app (WebView2 via CDP) + phone client with Chrome fake camera | Pass — QR dialog, live preview canvas (including a 4K60 test), 60 fps + Vivid filter sync, phone→PC and PC→phone lens sync, snapshot saved to `Pictures\CamDesk`, virtual camera on-air, FFmpeg capture from the virtual camera while streaming, stop, disconnect |
-| Virtual camera install / uninstall from the Tauri Settings page | Pass — UAC-elevated `regsvr32` registration verified in the registry (driver now resolved from `%APPDATA%\com.camdesk.studio\driver\`) |
-| Custom window controls (minimize / maximize / restore) | Pass — verified against the native HWND state via WebView2 CDP |
-| HTTPS relay | Pass — `/health` and `/connect` respond over TLS on the LAN address (self-signed cert) |
-| ADB | `adb reverse` + `am start` verified on the connected Android emulator |
-
-### Running the virtual camera integration test
-With the filter installed (launch CamDesk once and use **Settings → Install virtual camera**):
+### Running Tests
 ```powershell
+# Frontend type-check + build
+npx tsc --noEmit
+npm run build
+
+# Android unit tests
+cd android
+.\gradlew.bat testDebugUnitTest
+
+# DirectShow virtual camera test (requires installed driver + FFmpeg)
 cd src-tauri
 cargo test --lib virtual_camera_delivers_frames_to_directshow -- --ignored --nocapture
 ```
-The test starts the shared-memory frame writer, generates synthetic 1280×720 JPEG frames, launches
-FFmpeg against `video=CamDesk Virtual Camera`, and asserts a valid MP4 is produced.
 
-## Project structure
+## Known Beta Limitations
 
+- **60 fps on vendor-capped phones:** Some Android devices (e.g., certain Vivo/iQOO/Xiaomi models) cap Camera2 `YUV_420_888` streams to **30 fps** in their HAL even when the stock camera records 60 fps. CamDesk shows your phone lens's reported max (`W×H · N fps`) and displays a diagnostic pill if output drops below 60 fps. Hardware `MediaCodec` H.264/HEVC streaming is planned for a future release.
+- **Windows-only virtual camera (64-bit DirectShow):** 32-bit-only legacy apps and Store apps requiring Media Foundation will not list `CamDesk Virtual Camera`. OBS, Zoom, Meet, Teams, Discord, Streamlabs, and FFmpeg work natively.
+- **Local network only:** CamDesk is designed strictly for your LAN or USB tunnel. Do not forward ports `4747`/`4748` to the public internet.
+- **Not yet included:** Audio/virtual microphone, AI background blur/segmentation, recording, and RTMP streaming.
+
+## Privacy & Security
+
+CamDesk has **no accounts, no analytics, no telemetry, and no cloud servers**. Frames move directly from your phone to your PC over your LAN or USB cable, guarded by a session pairing token generated every launch.
+
+- Full privacy details: [PRIVACY.md](PRIVACY.md)
+- Vulnerability reporting: [SECURITY.md](SECURITY.md)
+
+## Repository Layout
+
+```text
+CamDesk/
+├── src/                      # React 19 + Tailwind v4 + shadcn/ui desktop studio
+├── src-tauri/                # Rust + Tauri v2 relay, TLS, ADB, virtual camera writer
+│   ├── assets/phone/         # Zero-install phone browser client
+│   └── resources/            # Embedded CamDeskVirtualCamera.dll
+├── android/                  # Native Kotlin + Compose + Camera2 + C++ NDK app
+├── vcam-driver/              # 64-bit DirectShow filter source (UnityCapture MIT base)
+├── docs/screenshots/         # README screenshots
+└── .github/                  # Issue/PR templates and CI workflow
 ```
-CAMDESK/
-├─ src/                         React 19 + Tailwind v4 frontend
-│  ├─ components/ui/            shadcn/ui primitives (button, dialog, tabs, slider, switch, …)
-│  ├─ components/               StudioPreview, StreamView, DemoFeed, ControlPanel, ConnectModal, …
-│  ├─ pages/                    Studio, Devices, Presets, Settings
-│  ├─ hooks/useCamDesk.ts       app store: Tauri IPC + events + optimistic updates
-│  └─ lib/                      API bridge, browser mock backend, presets, types, utils
-├─ src-tauri/
-│  ├─ src/                      Rust backend: lib.rs, server.rs, vcam.rs, adb.rs, state.rs, models.rs
-│  ├─ assets/phone/index.html   self-contained phone camera client
-│  ├─ resources/                embedded CamDeskVirtualCamera.dll
-│  └─ tauri.conf.json           window, bundle, icons, resources
-├─ vcam-driver/                 DirectShow filter C++ source, MIT license, build script
-├─ docs/screenshots/            README images
-└─ components.json              shadcn/ui configuration
-```
 
-## Limitations & notes
+## Credits & Licenses
 
-- **DirectShow virtual camera** is 64-bit Windows only. 32-bit-only legacy apps will not see it.
-  Windows Camera (the Store app) may prefer Media Foundation cameras; Zoom, Meet (Chrome/Edge),
-  Teams, OBS, Discord, FFmpeg and most desktop capture tools use DirectShow.
-- **TLS warning:** the first Wi-Fi connection requires accepting the locally generated certificate.
-  USB tunneling (`localhost`) avoids it entirely.
-- **4K60 is heavy:** the phone encodes JPEG frames in software. The capture loop and relay apply
-  backpressure and drop frames so latency stays low; the telemetry strip shows the real delivered
-  fps. 1080p at 30/60 fps is the recommended sweet spot.
-- **Torch / advanced camera controls** depend on what the phone browser exposes through
-  `MediaTrackCapabilities`; unsupported toggles are disabled cleanly.
-- **Public internet:** CamDesk is designed for your LAN or USB. Do not expose its ports to the
-  internet; the pairing token is the only access check.
+- Built on [UnityCapture](https://github.com/schellingb/UnityCapture) by Bernhard Schelling (MIT) and UnityCam by MHD Yamen Saraiji for the DirectShow filter base (`vcam-driver/LICENSE`).
+- Powered by [Tauri](https://tauri.app), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com), [axum](https://github.com/tokio-rs/axum), [rcgen](https://github.com/rustls/rcgen), [OkHttp](https://square.github.io/okhttp/), and [ZXing](https://github.com/zxing/zxing).
 
-## Credits & licenses
+## Community & License
 
-- [UnityCapture](https://github.com/schellingb/UnityCapture) by Bernhard Schelling (MIT) and
-  UnityCam by MHD Yamen Saraiji — the DirectShow filter base in `vcam-driver/` (see
-  `vcam-driver/LICENSE` and `vcam-driver/README.md`).
-- [Tauri](https://tauri.app), [React](https://react.dev), [Tailwind CSS](https://tailwindcss.com),
-  [shadcn/ui](https://ui.shadcn.com), [Radix UI](https://www.radix-ui.com),
-  [Geist](https://vercel.com/font), [lucide](https://lucide.dev), [qrcode.react](https://github.com/zpao/qrcode.react),
-  [axum](https://github.com/tokio-rs/axum), [rcgen](https://github.com/rustls/rcgen).
-- Camo Studio is a trademark of Reincubate Ltd. CamDesk is an independent project and is not
-  affiliated with or endorsed by Reincubate; the installed app was inspected only as a product
-  benchmark at the user's request.
+- [MIT License](LICENSE)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+- [Privacy Policy](PRIVACY.md)
+- [Changelog](CHANGELOG.md)
+- [Cite this repository](CITATION.cff)

@@ -185,6 +185,8 @@ enum class ConnectionPhase {
 
 data class StreamTelemetry(
     val fps: Float = 0f,
+    val sensorFps: Float = 0f,
+    val appliedAeRange: String = "",
     val mbps: Float = 0f,
     val latencyMs: Int = 0,
     val encodeMs: Float = 0f,

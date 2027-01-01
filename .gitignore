@@ -1,9 +1,26 @@
+# Node / Vite / Tauri
 node_modules
 dist
 dist-ssr
 *.local
 .DS_Store
+Thumbs.db
 src-tauri/target
 src-tauri/gen
 vcam-driver/build
 *.log
+
+# Android build outputs, IDE files, and signing keys
+*.apk
+*.aab
+*.jks
+*.keystore
+android/.gradle
+android/build
+android/app/build
+android/.cxx
+android/.externalNativeBuild
+android/local.properties
+android/captures
+.idea/
+*.iml

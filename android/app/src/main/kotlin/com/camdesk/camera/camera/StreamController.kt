@@ -8,7 +8,11 @@ import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
 import android.hardware.camera2.CameraManager
+import android.hardware.camera2.CameraMetadata
 import android.hardware.camera2.CaptureRequest
+import android.hardware.camera2.TotalCaptureResult
+import android.hardware.camera2.params.OutputConfiguration
+import android.hardware.camera2.params.SessionConfiguration
 import android.hardware.camera2.params.StreamConfigurationMap
 import android.media.ImageReader
 import android.os.BatteryManager
@@ -16,10 +20,12 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.Process
+import android.util.Log
 import android.util.Range
 import android.util.Size
 import android.view.OrientationEventListener
 import android.view.Surface
+import java.util.concurrent.Executor
 import androidx.lifecycle.LifecycleOwner
 import com.camdesk.camera.data.PairingStore
 import com.camdesk.camera.network.LowLatencySocketCallbacks
@@ -89,6 +95,7 @@ class StreamController(
 
     private val cameraThread = HandlerThread("camdesk-camera2", Process.THREAD_PRIORITY_DISPLAY).apply { start() }
     private val cameraHandler = Handler(cameraThread.looper)
+    private val cameraExecutor = Executor { command -> cameraHandler.post(command) }
 
     // 3 parallel native encoder workers so 4K/60 keeps real-time throughput.
     private val encoderWorkers = Executors.newFixedThreadPool(ENCODER_THREADS) { runnable ->
@@ -161,6 +168,7 @@ class StreamController(
     // Frame sequencing & telemetry counters
     private val frameSeqGen = AtomicLong(0L)
     private val lastSentSeq = AtomicLong(0L)
+    private val sensorFramesWindow = AtomicInteger(0)
     private val framesSentWindow = AtomicInteger(0)
     private val bytesSentWindow = AtomicLong(0L)
     private val framesSentTotal = AtomicLong(0L)
@@ -171,6 +179,9 @@ class StreamController(
     private val lastOutHeight = AtomicInteger(0)
     private val lastFrameSubmitNs = AtomicLong(0L)
     private val lastRttMs = AtomicInteger(0)
+
+    @Volatile
+    private var appliedAeRangeText: String = ""
 
     private val wsClient: LowLatencyWebSocketClient = LowLatencyWebSocketClient(
         object : LowLatencySocketCallbacks {
@@ -455,7 +466,7 @@ class StreamController(
             CameraCharacteristics.LENS_FACING_FRONT
         }
 
-        val camId = pickCameraId(wantedFacing)
+        val camId = pickCameraId(wantedFacing, settings.fps)
         if (camId == null) {
             scope.launch { stopSession("No usable camera found on this phone.") }
             return
@@ -568,6 +579,26 @@ class StreamController(
         val chars = activeCameraId?.let { runCatching { cameraManager.getCameraCharacteristics(it) }.getOrNull() }
         val aeRanges = chars?.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.toList().orEmpty()
         val bestFpsRange = pickBestFpsRange(aeRanges, activeSettings.fps)
+        appliedAeRangeText = bestFpsRange?.let { "${it.lower}-${it.upper}" } ?: ""
+        Log.i(
+            TAG,
+            "Opening cam=$activeCameraId size=${captureSize.width}x${captureSize.height} " +
+                "targetFps=${activeSettings.fps} chosenAE=$appliedAeRangeText availableAE=$aeRanges",
+        )
+
+        val captureCallback = object : CameraCaptureSession.CaptureCallback() {
+            override fun onCaptureCompleted(
+                session: CameraCaptureSession,
+                request: CaptureRequest,
+                result: TotalCaptureResult,
+            ) {
+                sensorFramesWindow.incrementAndGet()
+                val actualRange = result.get(TotalCaptureResult.CONTROL_AE_TARGET_FPS_RANGE)
+                if (actualRange != null) {
+                    appliedAeRangeText = "${actualRange.lower}-${actualRange.upper}"
+                }
+            }
+        }
 
         try {
             val builder = device.createCaptureRequest(CameraDevice.TEMPLATE_RECORD).apply {
@@ -579,12 +610,26 @@ class StreamController(
                 set(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO)
                 set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_FAST)
                 set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_FAST)
-                // Disable EIS/stabilization: avoids sensor cropping and cuts 2–3 frames (33–50 ms) of latency!
+                // Disable EIS/OIS cropping & buffering delay so raw FOV and 60fps flow cleanly.
                 set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
                 set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE_OFF)
-
+                // Prevent 50Hz/60Hz antibanding from capping indoor exposure at 1/25s or 1/30s.
+                set(
+                    CaptureRequest.CONTROL_AE_ANTIBANDING_MODE,
+                    if (activeSettings.fps >= 60) {
+                        CaptureRequest.CONTROL_AE_ANTIBANDING_MODE_OFF
+                    } else {
+                        CaptureRequest.CONTROL_AE_ANTIBANDING_MODE_AUTO
+                    },
+                )
                 if (bestFpsRange != null) {
                     set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, bestFpsRange)
+                }
+                if (activeSettings.fps >= 60) {
+                    // Hint minimum frame duration for HALs that read it alongside AE FPS range.
+                    runCatching {
+                        set(CaptureRequest.SENSOR_FRAME_DURATION, 1_000_000_000L / activeSettings.fps)
+                    }
                 }
 
                 val torchOn = activeSettings.facing == "back" && activeSettings.torch && cachedCaps.torch
@@ -595,54 +640,84 @@ class StreamController(
             }
             requestBuilder = builder
 
-            @Suppress("DEPRECATION")
-            device.createCaptureSession(
-                surfaces,
-                object : CameraCaptureSession.StateCallback() {
-                    override fun onConfigured(session: CameraCaptureSession) {
-                        if (intentionalStop || gen != openGeneration.get()) {
-                            try {
-                                session.close()
-                            } catch (_: Throwable) {
-                            }
-                            return
-                        }
-                        captureSession = session
+            val stateCallback = object : CameraCaptureSession.StateCallback() {
+                override fun onConfigured(session: CameraCaptureSession) {
+                    if (intentionalStop || gen != openGeneration.get()) {
                         try {
-                            session.setRepeatingRequest(builder.build(), null, cameraHandler)
-                            if (wsClient.isConnected) {
-                                sendHello()
-                                sendStatus()
-                            }
-                        } catch (e: Throwable) {
-                            scope.launch { stopSession("Could not start video stream: ${e.message}") }
+                            session.close()
+                        } catch (_: Throwable) {
                         }
+                        return
                     }
+                    captureSession = session
+                    try {
+                        session.setRepeatingRequest(builder.build(), captureCallback, cameraHandler)
+                        if (wsClient.isConnected) {
+                            sendHello()
+                            sendStatus()
+                        }
+                    } catch (e: Throwable) {
+                        scope.launch { stopSession("Could not start video stream: ${e.message}") }
+                    }
+                }
 
-                    override fun onConfigureFailed(session: CameraCaptureSession) {
-                        if (!intentionalStop && gen == openGeneration.get()) {
-                            // Retry once without preview surface in case combined ISP streams hit bandwidth cap.
-                            if (pSurface != null) {
-                                previewSurface?.release()
-                                previewSurface = null
-                                createReaderOnlyFallback(device, reader, builder, gen)
-                            } else {
-                                scope.launch { stopSession("Camera rejected ${captureSize.width}×${captureSize.height} mode.") }
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    if (!intentionalStop && gen == openGeneration.get()) {
+                        if (pSurface != null) {
+                            previewSurface?.release()
+                            previewSurface = null
+                            createReaderOnlyFallback(device, reader, builder, captureCallback, gen)
+                        } else {
+                            scope.launch { stopSession("Camera rejected ${captureSize.width}×${captureSize.height} mode.") }
+                        }
+                    }
+                }
+            }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val useVideoCase = supportsVideoRecordUseCase(chars)
+                val outputs = surfaces.map { surface ->
+                    OutputConfiguration(surface).apply {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && useVideoCase) {
+                            runCatching {
+                                streamUseCase = CameraMetadata.SCALER_AVAILABLE_STREAM_USE_CASES_VIDEO_RECORD.toLong()
                             }
                         }
                     }
-                },
-                cameraHandler,
-            )
+                }
+                val sessionConfig = SessionConfiguration(
+                    SessionConfiguration.SESSION_REGULAR,
+                    outputs,
+                    cameraExecutor,
+                    stateCallback,
+                ).apply {
+                    // Critical on Android 9+: Samsung/Xiaomi/Pixel/OnePlus/MediaTek HALs only
+                    // allocate a 60fps ISP graph when CONTROL_AE_TARGET_FPS_RANGE is passed here!
+                    sessionParameters = builder.build()
+                }
+                device.createCaptureSession(sessionConfig)
+            } else {
+                @Suppress("DEPRECATION")
+                device.createCaptureSession(surfaces, stateCallback, cameraHandler)
+            }
         } catch (e: Throwable) {
             scope.launch { stopSession("Camera setup failed: ${e.message}") }
         }
+    }
+
+    private fun supportsVideoRecordUseCase(chars: CameraCharacteristics?): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || chars == null) return false
+        return runCatching {
+            val cases = chars.get(CameraCharacteristics.SCALER_AVAILABLE_STREAM_USE_CASES) ?: return false
+            cases.any { it == CameraMetadata.SCALER_AVAILABLE_STREAM_USE_CASES_VIDEO_RECORD.toLong() }
+        }.getOrDefault(false)
     }
 
     private fun createReaderOnlyFallback(
         device: CameraDevice,
         reader: ImageReader,
         builder: CaptureRequest.Builder,
+        captureCallback: CameraCaptureSession.CaptureCallback,
         gen: Long,
     ) {
         try {
@@ -654,33 +729,41 @@ class StreamController(
                 set(CaptureRequest.NOISE_REDUCTION_MODE, CaptureRequest.NOISE_REDUCTION_MODE_FAST)
                 set(CaptureRequest.EDGE_MODE, CaptureRequest.EDGE_MODE_FAST)
                 set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
+                set(CaptureRequest.CONTROL_AE_ANTIBANDING_MODE, CaptureRequest.CONTROL_AE_ANTIBANDING_MODE_OFF)
                 builder.get(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE)?.let {
                     set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it)
                 }
             }
             requestBuilder = clean
-            @Suppress("DEPRECATION")
-            device.createCaptureSession(
-                listOf(reader.surface),
-                object : CameraCaptureSession.StateCallback() {
-                    override fun onConfigured(session: CameraCaptureSession) {
-                        if (intentionalStop || gen != openGeneration.get()) return
-                        captureSession = session
-                        runCatching { session.setRepeatingRequest(clean.build(), null, cameraHandler) }
-                        if (wsClient.isConnected) {
-                            sendHello()
-                            sendStatus()
-                        }
+            val cb = object : CameraCaptureSession.StateCallback() {
+                override fun onConfigured(session: CameraCaptureSession) {
+                    if (intentionalStop || gen != openGeneration.get()) return
+                    captureSession = session
+                    runCatching { session.setRepeatingRequest(clean.build(), captureCallback, cameraHandler) }
+                    if (wsClient.isConnected) {
+                        sendHello()
+                        sendStatus()
                     }
+                }
 
-                    override fun onConfigureFailed(session: CameraCaptureSession) {
-                        if (!intentionalStop && gen == openGeneration.get()) {
-                            scope.launch { stopSession("Camera could not open ${captureSize.width}×${captureSize.height}.") }
-                        }
+                override fun onConfigureFailed(session: CameraCaptureSession) {
+                    if (!intentionalStop && gen == openGeneration.get()) {
+                        scope.launch { stopSession("Camera could not open ${captureSize.width}×${captureSize.height}.") }
                     }
-                },
-                cameraHandler,
-            )
+                }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val cfg = SessionConfiguration(
+                    SessionConfiguration.SESSION_REGULAR,
+                    listOf(OutputConfiguration(reader.surface)),
+                    cameraExecutor,
+                    cb,
+                ).apply { sessionParameters = clean.build() }
+                device.createCaptureSession(cfg)
+            } else {
+                @Suppress("DEPRECATION")
+                device.createCaptureSession(listOf(reader.surface), cb, cameraHandler)
+            }
         } catch (_: Throwable) {
         }
     }
@@ -701,7 +784,9 @@ class StreamController(
 
         val nowNs = System.nanoTime()
         val targetFps = settings.fps.coerceIn(15, 120)
-        val minIntervalNs = (1_000_000_000L / targetFps) - 1_200_000L
+        // Use a wide 0.72x pacing window so normal Camera2 jitter (~2-4 ms) never drops
+        // alternating frames and cuts 60 fps in half to 30 fps!
+        val minIntervalNs = ((1_000_000_000L / targetFps) * 0.72).toLong()
         val prevNs = lastFrameSubmitNs.get()
         if (prevNs > 0L && (nowNs - prevNs) < minIntervalNs) {
             image.close()
@@ -824,12 +909,22 @@ class StreamController(
         }
     }
 
-    private fun pickCameraId(wantedFacing: Int): String? {
+    private fun pickCameraId(wantedFacing: Int, targetFps: Int): String? {
         return try {
-            val ids = cameraManager.cameraIdList
-            ids.firstOrNull { id ->
+            val matching = cameraManager.cameraIdList.filter { id ->
                 cameraManager.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING) == wantedFacing
-            } ?: ids.firstOrNull()
+            }
+            if (matching.isEmpty()) return cameraManager.cameraIdList.firstOrNull()
+            // Prefer the lens ID that actually advertises the highest AE FPS (and fixed [60,60] if available).
+            matching.maxByOrNull { id ->
+                val chars = cameraManager.getCameraCharacteristics(id)
+                val ranges = chars.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)?.toList().orEmpty()
+                val hasExact = ranges.any { it.lower == targetFps && it.upper == targetFps }
+                val maxUpper = ranges.maxOfOrNull { it.upper } ?: 30
+                val exactBonus = if (hasExact) 100 else 0
+                val idxBonus = if (id == matching.first()) 1 else 0
+                exactBonus + maxUpper + idxBonus
+            }
         } catch (_: Throwable) {
             null
         }
@@ -1026,11 +1121,13 @@ class StreamController(
                 val elapsedSec = ((nowNs - windowStartNs) / 1_000_000_000.0).coerceAtLeast(0.1)
                 windowStartNs = nowNs
 
+                val sensorFrames = sensorFramesWindow.getAndSet(0)
                 val frames = framesSentWindow.getAndSet(0)
                 val bytes = bytesSentWindow.getAndSet(0L)
                 val encUs = encodeUsSumWindow.getAndSet(0L)
                 val encCount = encodeCountWindow.getAndSet(0)
 
+                val sensorFps = (sensorFrames / elapsedSec).toFloat()
                 val fps = (frames / elapsedSec).toFloat()
                 val mbps = ((bytes * 8.0) / 1_000_000.0 / elapsedSec).toFloat()
                 val avgEncodeMs = if (encCount > 0) (encUs / encCount) / 1000f else 0f
@@ -1039,6 +1136,8 @@ class StreamController(
                     state.copy(
                         telemetry = StreamTelemetry(
                             fps = fps,
+                            sensorFps = sensorFps,
+                            appliedAeRange = appliedAeRangeText,
                             mbps = mbps,
                             latencyMs = lastRttMs.get(),
                             encodeMs = avgEncodeMs,
@@ -1133,6 +1232,7 @@ class StreamController(
     private fun resetCounters() {
         frameSeqGen.set(0L)
         lastSentSeq.set(0L)
+        sensorFramesWindow.set(0)
         framesSentWindow.set(0)
         bytesSentWindow.set(0L)
         framesSentTotal.set(0L)
@@ -1143,6 +1243,7 @@ class StreamController(
         lastOutHeight.set(0)
         lastFrameSubmitNs.set(0L)
         lastRttMs.set(0)
+        appliedAeRangeText = ""
     }
 
     private fun readBatteryPercent(): Int? {
@@ -1166,8 +1267,9 @@ class StreamController(
     }
 
     companion object {
-        private const val ENCODER_THREADS = 3
-        private const val IMAGE_READER_MAX_IMAGES = 5
+        private const val TAG = "CamDeskCam2"
+        private const val ENCODER_THREADS = 4
+        private const val IMAGE_READER_MAX_IMAGES = 6
 
         fun pickBestFpsRange(ranges: List<Range<Int>>, targetFps: Int): Range<Int>? {
             if (ranges.isEmpty()) return null

@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use CamDesk in your work or project, please cite it as below."
+type: software
+title: "CamDesk: Low-Latency Phone-as-Webcam Studio for Windows and Android"
+version: "1.0.0-beta.1"
+date-released: "2027-01-01"
+license: MIT
+authors:
+  - name: "RYZ"
+    website: "https://riyazz.dev"
+repository-code: "https://github.com/riyazalsodie/CamDesk"
+url: "https://github.com/riyazalsodie/CamDesk"
+abstract: >-
+  CamDesk is a free, open-source, local-first phone-as-webcam studio for Windows
+  and Android. Built with Rust, Tauri v2, React 19, Kotlin, Camera2, and native
+  C++, it streams low-latency Raw, 1080p, 4K, and Sensor Max video over local
+  Wi-Fi or USB into a bundled 64-bit DirectShow virtual camera with zero cloud
+  relay or telemetry.
+keywords:
+  - webcam
+  - phone-webcam
+  - virtual-camera
+  - directshow
+  - android
+  - camera2
+  - windows
+  - tauri
+  - rust
+  - obs
+  - low-latency
+  - open-source
+

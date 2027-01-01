@@ -263,6 +263,22 @@ fun LiveCameraScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            // Helpful 1-line note only when actual fps falls short of requested high-fps target
+            if (isLive && settings.fps >= 60 && telemetry.fps > 1f && telemetry.fps < settings.fps - 10f) {
+                val aeText = telemetry.appliedAeRange.takeIf { it.isNotBlank() }?.let { " · AE $it" } ?: ""
+                Text(
+                    text = "Cam ${telemetry.sensorFps.toInt()} fps → Out ${telemetry.fps.toInt()} fps$aeText · Enc ${String.format(Locale.US, "%.0f", telemetry.encodeMs)} ms",
+                    color = CamDeskColors.Amber.copy(alpha = 0.9f),
+                    fontSize = 10.5.sp,
+                    fontFamily = FontFamily.Monospace,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.Black.copy(alpha = 0.62f))
+                        .border(1.dp, CamDeskColors.Amber.copy(alpha = 0.3f), RoundedCornerShape(999.dp))
+                        .padding(horizontal = 11.dp, vertical = 4.dp),
+                )
+            }
+
             // Friendly status line
             Row(
                 modifier = Modifier

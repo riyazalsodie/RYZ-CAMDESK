@@ -205,4 +205,4 @@ export const STREAM_FILTERS: Record<FilterKey, string> = {
   cinematic: "contrast(1.16) saturate(0.82) sepia(0.14) brightness(0.98)",
 };
 
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "1.0.0-beta.1";

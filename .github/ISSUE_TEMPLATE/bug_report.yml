@@ -1,0 +1,72 @@
+name: Bug report
+description: Report a bug, crash, latency issue, or device-specific camera quirk
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **CamDesk**! Please fill out the details below so we can reproduce the issue quickly.
+        For security vulnerabilities, please use [Security Advisories](https://github.com/riyazalsodie/CamDesk/security/advisories/new) instead.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the issue clearly (and what you expected instead).
+    validations:
+      required: true
+
+  - type: input
+    id: pc-version
+    attributes:
+      label: CamDesk PC version & Windows version
+      placeholder: "e.g., 1.0.0-beta.1 on Windows 11 24H2 (x64)"
+    validations:
+      required: true
+
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model & Android/iOS version
+      placeholder: "e.g., Vivo V2425A / Android 15 (or iPhone 16 / iOS 18 Safari)"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: client
+    attributes:
+      label: Phone client used
+      options:
+        - CamDesk Camera Android app (APK)
+        - Mobile browser (Chrome / Safari)
+        - USB cable (ADB)
+        - PC only (no phone connected)
+    validations:
+      required: true
+
+  - type: input
+    id: stream-settings
+    attributes:
+      label: Resolution, FPS, Framing & diagnostic pill (if shown)
+      placeholder: "e.g., 1080p, 60 fps, Raw — pill: Cam 30 fps → Out 30 fps · AE 30-30"
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open CamDesk on PC
+        2. Pair phone over Wi-Fi / USB
+        3. Change setting X...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots (optional)
+      description: Paste any relevant error messages, logcat snippets, or drag screenshots here.
+
