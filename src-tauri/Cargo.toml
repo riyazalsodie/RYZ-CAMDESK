@@ -1,0 +1,48 @@
+[package]
+name = "camdesk"
+version = "1.0.0"
+description = "CamDesk — turn your phone into a studio-grade webcam for your PC"
+authors = ["CamDesk"]
+edition = "2021"
+
+[lib]
+name = "camdesk_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "net", "time", "process"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+bytes = "1"
+axum = { version = "0.8", features = ["ws"] }
+axum-server = { version = "0.9", features = ["tls-rustls-ring"] }
+tower-http = { version = "0.6", features = ["cors"] }
+futures-util = "0.3"
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring"] }
+if-addrs = "0.16"
+uuid = { version = "1", features = ["v4"] }
+rand = "0.8"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Threading",
+    "Win32_System_Memory",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+] }
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+debug = false
+lto = "thin"
+codegen-units = 1
+strip = true

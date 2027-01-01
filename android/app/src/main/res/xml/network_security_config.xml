@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- CamDesk streams directly over local Wi-Fi (ws://<lan-ip>:4747) or USB loopback (localhost:4747)
+         for minimal latency without TLS framing overhead. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

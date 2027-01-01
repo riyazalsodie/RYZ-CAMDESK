@@ -1,0 +1,58 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "CamDesk",
+  "version": "1.0.0",
+  "identifier": "com.camdesk.studio",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "CamDesk",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1180,
+        "minHeight": 760,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "decorations": false,
+        "transparent": false,
+        "shadow": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#030504"
+      }
+    ],
+    "security": {
+      "csp": null
+    },
+    "withGlobalTauri": false
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "category": "Utility",
+    "shortDescription": "Use your phone as a studio-grade webcam",
+    "longDescription": "CamDesk turns your phone into a professional webcam for your PC. Pair over QR, Wi-Fi or USB, switch between front and back lenses, choose resolution and frame rate, grade your look, and broadcast through the bundled CamDesk Virtual Camera to Zoom, Meet, Teams, OBS and more. Everything stays on your local network.",
+    "copyright": "© 2026 CamDesk. Virtual camera filter based on UnityCapture (MIT).",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": ["resources/CamDeskVirtualCamera.dll"],
+    "windows": {
+      "nsis": {
+        "displayLanguageSelector": false,
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
